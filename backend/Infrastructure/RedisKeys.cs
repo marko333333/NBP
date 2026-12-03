@@ -28,4 +28,15 @@ public static class RedisKeys
     {
         return $"user:{userId}:playlists";
     }
+
+    public static string Artist(long id)
+    {
+        return $"artist:{id}";
+    }
+
+    public static string User(long id)
+    {
+        return $"user:{id}";
+    }
+    public const string Songs = "songs";//Set svih ID-jeva pesama (za pregled kataloga)
 }
