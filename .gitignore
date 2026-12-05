@@ -48,3 +48,42 @@ dump.rdb
 Thumbs.db
 .idea/
 *.swp
+
+# ===== Dodatne tajne i ključevi =====
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+.env.local
+*.local
+docker-compose.override.yml
+
+# ===== Redis / Neo4j lokalni podaci =====
+appendonlydir/
+*.rdb
+*.aof
+neo4j/data/
+neo4j/logs/
+
+# ===== .NET dodatno =====
+publish/
+*.publish
+*.dll
+*.pdb
+.nuget/
+*.sqlite
+*.db
+
+# ===== Frontend dodatno =====
+*.tsbuildinfo
+.eslintcache
+vite.config.*.timestamp-*
+.env.*.local
+.parcel-cache/
+
+# ===== Privremeni fajlovi i editori =====
+*.tmp
+*.bak
+*.orig
+.history/
