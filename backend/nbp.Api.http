@@ -1,6 +1,44 @@
-@nbp.Api_HostAddress = http://localhost:5143
+@host = http://localhost:5143
+###direktno sam iz redis-cli ubacio podatke za users i artists samo zbog restiranja
+###FLUSHALL za brisanje svih podatka
+###
+POST {{host}}/api/songs
+Content-Type: application/json
 
-GET {{nbp.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+{ "title": "test", "artistId": 1, "album": "test", "coverUrl": "", "deezerId": 3235556 }
 
 ###
+GET {{host}}/api/songs/
+
+###
+POST {{host}}/api/playlists
+Content-Type: application/json
+
+{ "ownerId": 1, "name": "playlist1" }
+
+###
+POST {{host}}/api/playlists/1/songs/1
+
+###
+GET {{host}}/api/playlists/user/1
+
+###
+DELETE {{host}}/api/playlists/1/songs/1
+
+###
+DELETE {{host}}/api/songs/2
+
+###
+GET {{host}}/api/playlists/1/songs
+
+###
+POST {{host}}/api/playlists/
+Content-Type: application/json
+
+{ "ownerId": 1, "Name": "test2" }
+
+###
+PUT {{host}}/api/playlists/1
+Content-Type: application/json
+
+{ "id" : 1 ,"Name": "playlisttest2" }
