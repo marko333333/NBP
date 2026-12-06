@@ -1,3 +1,5 @@
+using nbp.Infrastructure.Deezer;
+
 namespace nbp.Controllers;
 
 [ApiController]
@@ -5,8 +7,23 @@ namespace nbp.Controllers;
 public class SongController : ControllerBase
 {
     private readonly SongService _songs;
-    public SongController(SongService songs) => _songs = songs;
+    private readonly IDeezerService _deezer;
+    public SongController(SongService songs, IDeezerService deezer)
+    {
+        _songs = songs;
+        _deezer = deezer;
+    }
     public record CreateSongRequest(string Title, long ArtistId, string Album, string CoverUrl, long? DeezerId);
+
+    [HttpGet("search")]
+    public async Task<IActionResult> Search([FromQuery] string q)
+    {
+        if(string.IsNullOrWhiteSpace(q))
+        {
+            return BadRequest("Parametar q je obavezan");
+        }
+        return Ok(await _deezer.SearchTracksAsync(q));
+    }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> Get(long id)

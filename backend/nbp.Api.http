@@ -42,3 +42,6 @@ PUT {{host}}/api/playlists/1
 Content-Type: application/json
 
 { "id" : 1 ,"Name": "playlisttest2" }
+
+### Deezer pretraga
+GET {{host}}/api/songs/search?q=na_kraj_sela_zuta_kuca

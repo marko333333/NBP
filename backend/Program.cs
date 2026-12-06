@@ -6,6 +6,7 @@ builder.Services.AddSingleton<PlaylistService>();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<ArtistService>();
 builder.Services.AddSingleton<SongService>();
+builder.Services.AddDeezer();
 builder.Services.AddControllers();
 
 var app = builder.Build();

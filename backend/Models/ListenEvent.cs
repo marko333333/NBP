@@ -1,4 +1,4 @@
-namespace nbp.Models;
+namespace nbp.Core.Models;
 
 public class ListenEvent
 {
