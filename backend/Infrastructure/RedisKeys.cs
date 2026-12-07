@@ -39,4 +39,14 @@ public static class RedisKeys
         return $"user:{id}";
     }
     public const string Songs = "songs";//Set svih ID-jeva pesama (za pregled kataloga)
+
+    public static string SongByDeezerId(long deezerId)
+    {
+        return $"song:deezer:{deezerId}";
+    }
+
+    public static string ArtistByDeezerId(long deezerId)
+    {
+        return $"artist:deezer:{deezerId}";
+    }
 }

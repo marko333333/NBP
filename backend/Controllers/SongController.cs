@@ -8,10 +8,19 @@ public class SongController : ControllerBase
 {
     private readonly SongService _songs;
     private readonly IDeezerService _deezer;
+    public record ImportSongRequest(long DeezerId);
     public SongController(SongService songs, IDeezerService deezer)
     {
         _songs = songs;
         _deezer = deezer;
+    }
+
+
+    [HttpPost("import")]
+    public async Task<IActionResult> Import(ImportSongRequest req)
+    {
+        var song = await _songs.ImportAsync(req.DeezerId);
+        return song is null ? NotFound("Pesma ne postoji na Deezeru.") : Ok(song);
     }
     public record CreateSongRequest(string Title, long ArtistId, string Album, string CoverUrl, long? DeezerId);
 

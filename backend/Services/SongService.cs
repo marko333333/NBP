@@ -1,9 +1,13 @@
 public class SongService
 {
     private readonly IDatabase _db;
-     public SongService(IDatabase db)
+    private readonly ArtistService _artists;//nije jos dodato
+    private readonly IDeezerService _deezer;
+     public SongService(IDatabase db, ArtistService artists, IDeezerService deezer)
     {
         _db = db;
+        _artists = artists;
+        _deezer = deezer;
     }
 
     private static HashEntry[] ToHash(Song s) => new HashEntry[]//konverter iz c# objekta u redis hash formata
@@ -29,6 +33,30 @@ public class SongService
             CoverUrl = d["coverUrl"],
             DeezerId = d["deezerId"] == "" ? null : long.Parse(d["deezerId"])
         };
+    }
+
+    public async Task<Song?> ImportAsync(long deezerId)
+    {
+        var existing = await _db.StringGetAsync(RedisKeys.SongByDeezerId(deezerId));
+        if (existing.HasValue)
+        {
+            var song = await GetAsync((long)existing);
+            if (song is not null) return song;
+        }
+
+        var track = await _deezer.GetTrackAsync(deezerId);
+        if (track is null) return null;
+        //odkomentarisi i nadji artista kada se implementira
+        //Artist
+       // var artist = await _artists
+
+        // var created = await CreateAsync(
+        //     track.Title, artist.Id, track.Album, track.CoverUrl, track.DeezerId);
+        // if (created is null) return null;
+
+        //await _db.StringSetAsync(RedisKeys.SongByDeezerId(deezerId), created.Id);
+        //return created;
+        return null;//zakomentarisi kasnije
     }
 
     public async Task<Song?> CreateAsync(string title, long artistId, string album, string coverUrl, long? deezerId)

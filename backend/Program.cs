@@ -8,6 +8,7 @@ builder.Services.AddSingleton<ArtistService>();
 builder.Services.AddSingleton<SongService>();
 builder.Services.AddDeezer();
 builder.Services.AddControllers();
+builder.Services.AddSingleton<ArtistService>();
 
 var app = builder.Build();
 app.UseFrontendCors();
