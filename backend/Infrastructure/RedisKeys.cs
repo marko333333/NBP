@@ -4,6 +4,8 @@ namespace nbp.Infrastructure.Redis;
 
 public static class RedisKeys
 {
+    public const string Artists = "artists";
+    public const string Users = "users";
     public static string NextId(string entity)
     {
         return $"counter:{entity}";
@@ -37,6 +39,14 @@ public static class RedisKeys
     public static string User(long id)
     {
         return $"user:{id}";
+    }
+    public static string UserByUsername(string username)
+    {
+        return $"user:username:{username.Trim().ToLowerInvariant()}";
+    }
+    public static string UserByEmail(string email)
+    {
+        return $"user:email:{email.Trim().ToLowerInvariant()}";
     }
     public const string Songs = "songs";//Set svih ID-jeva pesama (za pregled kataloga)
 
