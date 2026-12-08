@@ -1,3 +1,6 @@
+
+using Microsoft.OpenApi.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRedis(builder.Configuration);
@@ -8,9 +11,17 @@ builder.Services.AddSingleton<ArtistService>();
 builder.Services.AddSingleton<SongService>();
 builder.Services.AddDeezer();
 builder.Services.AddControllers();
-builder.Services.AddSingleton<ArtistService>();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 app.UseFrontendCors();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 app.MapControllers();
 app.Run();
