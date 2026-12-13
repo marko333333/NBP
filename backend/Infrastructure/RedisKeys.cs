@@ -59,4 +59,28 @@ public static class RedisKeys
     {
         return $"artist:deezer:{deezerId}";
     }
+
+    public const string Listens = "listens";//stream svih slusanja
+    public const string LeaderboardSongs = "leaderboard:songs";
+    public const string LeaderboardArtists = "leaderboard:artists";
+
+    public static string UserListens(long userId)//stream slusanja jednog korisnika
+    {
+      return $"user:{userId}:listens";   
+    } 
+        
+    public static string TopSongs(long userId)
+    {
+        return $"user:{userId}:top:songs";
+    }
+
+    public static string TopArtists(long userId)
+    {
+        return $"user:{userId}:top:artists";  
+    }
+
+    public static string Friends(long userId)
+    {
+        return $"user:{userId}:friends";     
+    }
 }
