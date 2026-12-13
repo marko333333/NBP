@@ -80,8 +80,19 @@ public class PlaylistService
 
     public async Task<bool> RemoveSongAsync(long playlistId, long songId)
     {
-        var removed = await _db.ListRemoveAsync(RedisKeys.PlaylistSongs(playlistId), songId);
-        return removed > 0;//count = 1 - uklanja prvo pojavljivanje pesme
+        // count = 1: uklanja samo prvo pojavljivanje pesme
+        var removed = await _db.ListRemoveAsync(
+            RedisKeys.PlaylistSongs(playlistId), songId, 1);
+
+        if (removed == 0)
+            return false;   // pesma nije bila u playlisti (ili playlista ne postoji)
+
+        // Redis sam briše praznu listu, pa je dužina 0 kad nema više pesama
+        var remaining = await _db.ListLengthAsync(RedisKeys.PlaylistSongs(playlistId));
+        if (remaining == 0)
+            await DeleteAsync(playlistId);
+
+        return true;
     }
 
     public async Task<List<Song>> GetSongsAsync(long playlistId)
