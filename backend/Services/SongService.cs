@@ -37,46 +37,57 @@ public class SongService
 
     public async Task<Song?> ImportAsync(long deezerId)
     {
-        var existing = await _db.StringGetAsync(RedisKeys.SongByDeezerId(deezerId));
-        if (existing.HasValue)
-        {
-            var song = await GetAsync((long)existing);
-            if (song is not null) return song;
-        }
+        var existing = await GetByDeezerIdAsync(deezerId);
+        if (existing is not null)
+            return existing;
 
         var track = await _deezer.GetTrackAsync(deezerId);
-        if (track is null) return null;
-        //odkomentarisi i nadji artista kada se implementira
-        //Artist
-       // var artist = await _artists
+        if (track is null)
+            return null;
 
-        // var created = await CreateAsync(
-        //     track.Title, artist.Id, track.Album, track.CoverUrl, track.DeezerId);
-        // if (created is null) return null;
+        var artist = await _artists.CreateAsync(track.ArtistName, track.DeezerArtistId);
+        if (artist is null)
+            return null;
 
-        //await _db.StringSetAsync(RedisKeys.SongByDeezerId(deezerId), created.Id);
-        //return created;
-        return null;//zakomentarisi kasnije
+        return await CreateAsync(
+        track.Title, artist.Id, track.Album, track.CoverUrl, track.DeezerId);
     }
 
+    public async Task<Song?> GetByDeezerIdAsync(long deezerId)
+    {
+        var id = await _db.StringGetAsync(RedisKeys.SongByDeezerId(deezerId));
+        return id.HasValue ? await GetAsync((long)id) : null;
+    }
     public async Task<Song?> CreateAsync(string title, long artistId, string album, string coverUrl, long? deezerId)
     {
-       if(!await _db.KeyExistsAsync(RedisKeys.Artist(artistId))) return null;
+        if (!await _db.KeyExistsAsync(RedisKeys.Artist(artistId)))
+            return null;
 
-       var id = await _db.StringIncrementAsync(RedisKeys.NextId("song"));
-       var song = new Song
-       {
-         Id = id,
-         Title = title,
-         ArtistId = artistId,
-         Album = album,
-         CoverUrl = coverUrl,
-         DeezerId = deezerId  
-       };
+        if (deezerId.HasValue)
+        {
+            var existing = await GetByDeezerIdAsync(deezerId.Value);
+            if (existing is not null)
+                return existing;
+        }
 
-       await _db.HashSetAsync(RedisKeys.Song(id), ToHash(song));
-       await _db.SetAddAsync(RedisKeys.Songs, id);
-       return song;
+        var id = await _db.StringIncrementAsync(RedisKeys.NextId("song"));
+        var song = new Song
+        {
+            Id = id,
+            Title = title,
+            ArtistId = artistId,
+            Album = album,
+            CoverUrl = coverUrl,
+            DeezerId = deezerId
+        };
+
+        await _db.HashSetAsync(RedisKeys.Song(id), ToHash(song));
+        await _db.SetAddAsync(RedisKeys.Songs, id);
+
+        if (deezerId.HasValue)
+            await _db.StringSetAsync(RedisKeys.SongByDeezerId(deezerId.Value), id);
+
+        return song;
     }
     public async Task<Song?> GetAsync(long id)
     {

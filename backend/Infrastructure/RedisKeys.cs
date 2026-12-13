@@ -23,7 +23,7 @@ public static class RedisKeys
 
     public static string PlaylistSongs(long id)
     {
-        return $"playlist:{id} songs";
+        return $"playlist:{id}:songs";
     }
 
     public static string UserPlaylists(long userId)
