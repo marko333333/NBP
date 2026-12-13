@@ -9,6 +9,8 @@ builder.Services.AddSingleton<PlaylistService>();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<ArtistService>();
 builder.Services.AddSingleton<SongService>();
+builder.Services.AddSingleton<ListeningServices>();
+builder.Services.AddSingleton<RankingService>();
 builder.Services.AddDeezer();
 builder.Services.AddControllers();
 
