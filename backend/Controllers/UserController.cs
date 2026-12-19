@@ -1,5 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 [ApiController]
 [Route("api/users")]
+[Authorize]
 public class UserController : ControllerBase
 {   
     // Request modeli
@@ -22,27 +26,31 @@ public class UserController : ControllerBase
     public record UpdatePasswordRequest(
         string NewPassword
     );
+
+    public record LoginResponse(
+        string Token,
+        UserResponse User
+    );
     private readonly UserService _users;
-    public UserController(UserService users) => _users = users;
-
-    [HttpGet]
-    public async Task<IActionResult> GetAll()
+    private readonly JwtTokenService _jwtTokenService;
+    public UserController(UserService users,JwtTokenService jwtTokenService)
     {
-        var users = await _users.GetAllAsync();
+        _users = users;
+        _jwtTokenService = jwtTokenService;
+    }
 
-        var response = users.Select(u => new UserResponse
-        {
-            Id = u.Id,
-            Username = u.Username,
-            Email = u.Email
-        }).ToList();
+    private bool IsCurrentUser(long id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        return Ok(response);
+        return long.TryParse(userId, out var currentUserId) && currentUserId == id;
     }
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> Get(long id)
-    {
+    {   
+        if (!IsCurrentUser(id))
+            return Forbid();
         var user = await _users.GetAsync(id);
 
         if (user == null)
@@ -58,6 +66,7 @@ public class UserController : ControllerBase
         return Ok(response);
     }
 
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] CreateUserRequest request)
     {
@@ -76,6 +85,7 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = user.Id }, response);
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
@@ -84,19 +94,26 @@ public class UserController : ControllerBase
         if (user == null)
             return Unauthorized("Neuspesna autentifikacija. Proverite korisnicko ime i lozinku.");
 
-        var response = new UserResponse
-        {
-            Id = user.Id,
-            Username = user.Username,
-            Email = user.Email
-        };
+        var token = _jwtTokenService.GenerateToken(user);
+
+        var response = new LoginResponse(
+            token,
+            new UserResponse
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Email = user.Email
+            }
+        );
 
         return Ok(response);
     }
 
     [HttpPut("{id:long}/password")]
     public async Task<IActionResult> UpdatePassword([FromRoute] long id, [FromBody] UpdatePasswordRequest request)
-    {   
+    {  
+        if (!IsCurrentUser(id))
+            return Forbid(); 
         var user = await _users.GetAsync(id);
 
         if (user == null)
@@ -113,6 +130,9 @@ public class UserController : ControllerBase
     [HttpPut("{id:long}/profile")]
     public async Task<IActionResult> UpdateProfile([FromRoute] long id, [FromBody] UpdateProfileRequest request)
     {
+        if (!IsCurrentUser(id))
+            return Forbid();
+
         var user = await _users.GetAsync(id);
 
         if (user == null)
@@ -138,6 +158,8 @@ public class UserController : ControllerBase
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete([FromRoute] long id)
     {
+        if (!IsCurrentUser(id))
+            return Forbid();
         var result = await _users.DeleteAsync(id);
 
         if (!result)

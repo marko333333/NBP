@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.AspNetCore.Authorization;
 [ApiController]
 [Route("api/artists")]
 public class ArtistController : ControllerBase
@@ -38,6 +38,7 @@ public class ArtistController : ControllerBase
         return Ok(artist);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateArtistRequest request)
     {   
@@ -49,6 +50,7 @@ public class ArtistController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = artist.Id }, artist);
     }
 
+    [Authorize]
     [HttpPut("{id:long}")]
     public async Task<IActionResult> Update([FromRoute] long id, [FromBody] RenameArtistNameRequest request)
     {
@@ -63,6 +65,7 @@ public class ArtistController : ControllerBase
         return NoContent();
     }
 
+    [Authorize]
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete([FromRoute] long id)
     {

@@ -1,4 +1,6 @@
 using nbp.Infrastructure.Deezer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace nbp.Controllers;
 
@@ -15,7 +17,7 @@ public class SongController : ControllerBase
         _deezer = deezer;
     }
 
-
+    [Authorize]
     [HttpPost("import")]
     public async Task<IActionResult> Import(ImportSongRequest req)
     {
@@ -47,6 +49,7 @@ public class SongController : ControllerBase
         return Ok(await _songs.GetAllAsync());
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateSongRequest req)
     {
@@ -55,6 +58,7 @@ public class SongController : ControllerBase
         return CreatedAtAction(nameof(Get), new {id = song.Id}, song);
     }
 
+    [Authorize]
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete(long id)
     {
