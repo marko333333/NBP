@@ -33,10 +33,12 @@ public class UserController : ControllerBase
     );
     private readonly UserService _users;
     private readonly JwtTokenService _jwtTokenService;
-    public UserController(UserService users,JwtTokenService jwtTokenService)
+    private readonly UserDeletionService _userDeletion;
+    public UserController(UserService users,JwtTokenService jwtTokenService, UserDeletionService userDeletion)
     {
         _users = users;
         _jwtTokenService = jwtTokenService;
+        _userDeletion=userDeletion;
     }
 
     private bool IsCurrentUser(long id)
@@ -160,7 +162,7 @@ public class UserController : ControllerBase
     {
         if (!IsCurrentUser(id))
             return Forbid();
-        var result = await _users.DeleteAsync(id);
+        var result = await _userDeletion.DeleteAsync(id);
 
         if (!result)
             return BadRequest("Neuspesno brisanje korisnika.");
