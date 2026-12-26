@@ -16,18 +16,19 @@ services:
       timeout: 3s
       retries: 5
 
-  # neo4j:
-  #   image: neo4j:5
-  #   container_name: nbp-neo4j
-  #   restart: unless-stopped
-  #   environment:
-  #     NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
-  #   ports:
-  #     - "7474:7474"   # browser UI
-  #     - "7687:7687"   # Bolt
-  #   volumes:
-  #     - neo4j-data:/data
+  neo4j:
+    image: neo4j:5
+    container_name: nbp-neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j-data:/data
 
 volumes:
   redis-data:
-  # neo4j-data:
+  neo4j-data:
+    name: nbp-neo4j-data
