@@ -5,7 +5,12 @@ using Microsoft.AspNetCore.Authorization;
 public class ArtistController : ControllerBase
 {
     private readonly ArtistService _artists;
-    public ArtistController(ArtistService artists) => _artists = artists;
+    private readonly ArtistDeletionService _artistDeletion;
+   public ArtistController(ArtistService artists,ArtistDeletionService artistDeletion)
+    {
+        _artists = artists;
+        _artistDeletion = artistDeletion;
+    }
 
     //podaci koji se salju prilikom kreiranja izvodjaca
     public record CreateArtistRequest(string Name,long? DeezerId);
@@ -69,7 +74,7 @@ public class ArtistController : ControllerBase
     [HttpDelete("{id:long}")]
     public async Task<IActionResult> Delete([FromRoute] long id)
     {
-        var result = await _artists.DeleteAsync(id);
+        var result = await _artistDeletion.DeleteAsync(id);
         if (!result)
             return NotFound();
         return NoContent();
