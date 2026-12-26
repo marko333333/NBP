@@ -67,4 +67,42 @@ public class ListeningServices
             ListenedAt = DateTime.Parse(d["listenedAt"], null, DateTimeStyles.RoundtripKind)
         };
     }
+
+    public async Task<Dictionary<long, int>> GetDistinctSongsPerArtistAsync(long userId)
+    {
+        var entries = await _db.StreamRangeAsync(
+            RedisKeys.UserListens(userId));
+
+        var songIds = entries
+            .Select(entry =>
+            {
+                var value = entry.Values
+                    .FirstOrDefault(x => x.Name == "songId").Value;
+
+                return long.TryParse(value.ToString(), out var id)
+                    ? id
+                    : (long?)null;
+            })
+            .Where(id => id.HasValue)
+            .Select(id => id.Value)
+            .Distinct();
+
+        var result = new Dictionary<long, int>();
+
+        foreach (var songId in songIds)
+        {
+            var song = await _songs.GetAsync(songId);
+
+            if (song is null)
+                continue;
+
+            if (!result.ContainsKey(song.ArtistId))
+                result[song.ArtistId] = 0;
+
+            result[song.ArtistId]++;
+        }
+
+        return result;
+    }
+
 }
