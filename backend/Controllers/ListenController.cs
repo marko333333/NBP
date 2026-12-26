@@ -66,4 +66,15 @@ public class ListenController: ControllerBase
             return Forbid();
         return Ok(await _rankings.GetTopArtistsAsync(RedisKeys.TopArtists(userId), Math.Clamp(count, 1, 50)));
     }
+
+   [HttpGet("listens/artists")]
+    public async Task<IActionResult> GetDistinctSongsPerArtist()
+    {
+        var userId = GetCurrentUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        return Ok(await _listening.GetDistinctSongsPerArtistAsync(userId.Value));
+    }
 }
