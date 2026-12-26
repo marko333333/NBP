@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
     const navigate = useNavigate();
-
     const user = JSON.parse(localStorage.getItem("user"));
 
     const handleLogout = () => {
@@ -13,34 +12,67 @@ function Dashboard() {
 
     return (
         <div className="dashboard">
-            <header className="dashboard-header">
-                <h1>Music Tracker</h1>
-                <button onClick={handleLogout}>Odjavi se</button>
+            <header className="page-header">
+                 <div className="dashboard-header-actions">
+                    <button
+                        className="profile-button"
+                        onClick={() => navigate("/profile")}
+                    >
+                        Moj profil
+                    </button>
+
+                    <button className="logout-button" onClick={handleLogout}>
+                        Odjavi se
+                    </button>
+                </div>
+
             </header>
 
             <main className="dashboard-content">
-                <h2>
-                    Dobrodošao/la, {user?.username}!
-                </h2>
-                <p>Prati svoju muzičku aktivnost na jednom mestu.</p>
+                <section className="dashboard-intro">
+                    <span className="eyebrow">
+                        TVOJ LICNI MUZICKI PROSTOR
+                    </span>
 
-                <div className="dashboard-options">
-                    <button onClick={() => navigate("/songs")}>
-                        Pesme
+                    <p>
+                        Dobro došao/la, {user?.username}!
+                    </p>
+                </section>
+
+                <section className="dashboard-options">
+                    <button
+                        className="dashboard-item songs-item"
+                        onClick={() => navigate("/songs")}
+                    >
+                        <span className="item-number">01 / PESME</span>
+                        <span className="item-title">Pesme</span>
                     </button>
 
-                    <button onClick={() => navigate("/artists")}>
-                        Izvođači
+                    <button
+                        className="dashboard-item artists-item"
+                        onClick={() => navigate("/artists")}
+                    >
+                        <span className="item-number">02 / IZVOĐAČI</span>
+                        <span className="item-title">Izvođači</span>
                     </button>
 
-                    <button onClick={() => navigate("/playlists")}>
-                        Plejliste
+                    <button
+                        className="dashboard-item playlists-item"
+                        onClick={() => navigate("/playlists")}
+                    >
+                        <span className="item-number">03 / ORGANIZACIJA</span>
+                        <span className="item-title">Plejliste</span>
                     </button>
 
-                    <button onClick={() => navigate("/statistics")}>
-                        Statistika
+                    <button
+                        className="dashboard-item stats-dashboard-item"
+                        onClick={() => navigate("/statistics")}
+                    >
+                        <span className="item-number">04 / TVOJA MUZIKA</span>
+                        <span className="item-title">Statistika</span>
                     </button>
-                </div>
+                </section>
+
             </main>
         </div>
     );

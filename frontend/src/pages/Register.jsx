@@ -33,7 +33,7 @@ function Register() {
         try {
             await registerUser(formData);
 
-            setSuccess("Registracija je uspešna! Sada možeš da se prijaviš.");
+            setSuccess("Registracija je uspesna! Sada mozes da se prijavis.");
 
             setTimeout(() => {
                 navigate("/login");
@@ -53,21 +53,20 @@ function Register() {
         }
     };
     return (
-        <div className="login-container">
-            <div className="login-card">
-                <h1>Music Tracker</h1>
+        <div className="auth-page">
+            <div className="auth-container">
                 <p>Kreiraj svoj nalog</p>
 
-                <form onSubmit={handleSubmit}>
+                <form className="auth-form" onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label htmlFor="username">Korisničko ime</label>
+                        <label htmlFor="username">Korisnicko ime</label>
                         <input
                             type="text"
                             id="username"
                             name="username"
                             value={formData.username}
                             onChange={handleChange}
-                            placeholder="Unesi korisničko ime"
+                            placeholder="Unesi korisnicko ime"
                             required
                         />
                     </div>
@@ -98,16 +97,16 @@ function Register() {
                         />
                     </div>
 
-                    {error && <p className="error-message">{error}</p>}
-                    {success && <p className="success-message">{success}</p>}
+                    {error && <p className="auth-message">{error}</p>}
+                    {success && <p className="auth-message">{success}</p>}
 
-                    <button type="submit" disabled={loading}>
+                    <button className="auth-button" type="submit" disabled={loading}>
                         {loading ? "Registracija..." : "Registruj se"}
                     </button>
                 </form>
 
-                <p className="register-link">
-                    Već imaš nalog? <Link to="/login">Prijavi se</Link>
+                <p className="auth-link">
+                    Vec imas nalog? <Link to="/login">Prijavi se</Link>
                 </p>
             </div>
         </div>

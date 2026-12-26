@@ -47,21 +47,20 @@ function Login() {
     };
 
     return (
-        <div className="login-container">
-            <div className="login-card">
-                <h1>Music Tracker</h1>
+        <div className="auth-page">
+            <div className="auth-container">
                 <p>Prijavi se na svoj nalog</p>
 
-                <form onSubmit={handleSubmit}>
+                <form className="auth-form" onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label htmlFor="username">Korisničko ime</label>
+                        <label htmlFor="username">Korisnicko ime</label>
                         <input
                             type="text"
                             id="username"
                             name="username"
                             value={formData.username}
                             onChange={handleChange}
-                            placeholder="Unesi korisničko ime"
+                            placeholder="Unesi korisnicko ime"
                             required
                         />
                     </div>
@@ -79,15 +78,15 @@ function Login() {
                         />
                     </div>
 
-                    {error && <p className="error-message">{error}</p>}
+                    {error && <p className="auth-message">{error}</p>}
 
-                    <button type="submit" disabled={loading}>
+                    <button className="auth-button" type="submit" disabled={loading}>
                         {loading ? "Prijavljivanje..." : "Login"}
                     </button>
                 </form>
 
-                <p className="register-link">
-                    Nemaš nalog? <Link to="/register">Registruj se</Link>
+                <p className="auth-link">
+                    Nemas nalog? <Link to="/register">Registruj se</Link>
                 </p>
             </div>
         </div>

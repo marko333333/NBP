@@ -10,6 +10,8 @@ builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddSingleton<PlaylistService>();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<ArtistService>();
+builder.Services.AddSingleton<ArtistDeletionService>();
+builder.Services.AddSingleton<UserDeletionService>();
 builder.Services.AddSingleton<SongService>();
 builder.Services.AddSingleton<ListeningServices>();
 builder.Services.AddSingleton<RankingService>();
