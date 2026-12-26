@@ -185,10 +185,10 @@ public class UserService
         newUsername = newUsername?.Trim();
         newEmail = newEmail?.Trim();
 
-        // Proveravamo da li se username zaista menja
-        bool usernameChanged = newUsername != null && !string.Equals(user.Username, newUsername, StringComparison.OrdinalIgnoreCase);
+        //proveravamo da li se username zaista menja
+        bool usernameChanged = newUsername != null && !string.Equals(user.Username, newUsername, StringComparison.Ordinal);
 
-        // Proveravamo da li se email zaista menja
+        //proveravamo da li se email zaista menja
         bool emailChanged = newEmail != null && !string.Equals(user.Email, newEmail, StringComparison.OrdinalIgnoreCase);
 
         // PRVO PROVERAVAMO USERNAME
@@ -249,24 +249,23 @@ public class UserService
         return true;
     }
 
-
     public async Task<bool> DeleteAsync(long id)
-{
-    var user = await GetAsync(id);
+    {
+        var user = await GetAsync(id);
 
-    if (user == null)
-        return false;
+        if (user == null)
+            return false;
 
-    // Brisemo indekse username-a i email-a.
-    await _db.KeyDeleteAsync(RedisKeys.UserByUsername(user.Username));
-    await _db.KeyDeleteAsync(RedisKeys.UserByEmail(user.Email));
+        //brisemo indekse username-a i email-a.
+        await _db.KeyDeleteAsync(RedisKeys.UserByUsername(user.Username));
+        await _db.KeyDeleteAsync(RedisKeys.UserByEmail(user.Email));
 
-    // Brisemo korisnika i njegov ID iz skupa svih korisnika.
-    await _db.KeyDeleteAsync(RedisKeys.User(id));
-    await _db.SetRemoveAsync(RedisKeys.Users, id);
+        //brisemo korisnika i njegov ID iz skupa svih korisnika.
+        await _db.KeyDeleteAsync(RedisKeys.User(id));
+        await _db.SetRemoveAsync(RedisKeys.Users, id);
 
-    return true;
-}
+        return true;
+    }
 
 
 
