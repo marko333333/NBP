@@ -87,11 +87,6 @@ public class PlaylistService
         if (removed == 0)
             return false;   // pesma nije bila u playlisti (ili playlista ne postoji)
 
-        // Redis sam briše praznu listu, pa je dužina 0 kad nema više pesama
-        var remaining = await _db.ListLengthAsync(RedisKeys.PlaylistSongs(playlistId));
-        if (remaining == 0)
-            await DeleteAsync(playlistId);
-
         return true;
     }
 
