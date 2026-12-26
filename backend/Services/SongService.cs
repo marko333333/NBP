@@ -107,7 +107,23 @@ public class SongService
     
     public async Task<bool> DeleteAsync(long id)
     {
+         var song = await GetAsync(id);
+
+        if (song is null)
+            return false;
+
+        //brisemo deezer indeks ako pesma ima deezer ID
+        if (song.DeezerId.HasValue)
+        {
+            await _db.KeyDeleteAsync(RedisKeys.SongByDeezerId(song.DeezerId.Value));
+        }
+
+        //brisemo ID pesme iz skupa svih pesama
         await _db.SetRemoveAsync(RedisKeys.Songs, id);
-        return await _db.KeyDeleteAsync(RedisKeys.Song(id));
+
+        //brisemo hash pesme
+        await _db.KeyDeleteAsync(RedisKeys.Song(id));
+
+        return true;
     }
 }
