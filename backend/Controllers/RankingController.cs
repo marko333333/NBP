@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 
 [ApiController]
 [Route("api/rankings")]
+[Authorize]
 public class RankingController : ControllerBase
 {
     private readonly RankingService _rankings;
