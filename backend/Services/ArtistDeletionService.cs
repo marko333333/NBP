@@ -3,12 +3,14 @@ public class ArtistDeletionService
     private readonly IDatabase _db;
     private readonly ArtistService _artists;
     private readonly SongService _songs;
+    private readonly GraphSyncService _graph;
 
-    public ArtistDeletionService(IDatabase db,ArtistService artists,SongService songs)
+    public ArtistDeletionService(IDatabase db,ArtistService artists,SongService songs, GraphSyncService graph)
     {
         _db = db;
         _artists = artists;
         _songs = songs;
+        _graph = graph;
     }
 
     private async Task<List<Song>> GetArtistSongsAsync(long artistId)
@@ -136,7 +138,11 @@ public class ArtistDeletionService
             await _songs.DeleteAsync(song.Id);
         }
 
+        var deleted = await _artists.DeleteAsync(artistId);
+        if(deleted)
+            await _graph.DeleteArtistAsync(artistId);
+
         //na kraju brisemo izvodjaca
-        return await _artists.DeleteAsync(artistId);
+        return deleted;
     }
 }

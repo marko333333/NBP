@@ -4,11 +4,14 @@ public class UserDeletionService
     private readonly PlaylistService _playlists;
     private readonly UserService _users;
 
-    public UserDeletionService(IDatabase db,PlaylistService playlists,UserService users)
+    private readonly GraphSyncService _graph;
+
+    public UserDeletionService(IDatabase db,PlaylistService playlists,UserService users, GraphSyncService graph)
     {
         _db = db;
         _playlists = playlists;
         _users = users;
+        _graph = graph;
     }
 
     public async Task<bool> DeleteAsync(long userId)
@@ -91,7 +94,9 @@ public class UserDeletionService
         await _db.KeyDeleteAsync(RedisKeys.UserPlaylists(userId));
         await _db.KeyDeleteAsync(RedisKeys.Friends(userId));
 
-        //na kraju brisemo korisnicki nalog
-        return await _users.DeleteAsync(userId);
+        var deleted = await _users.DeleteAsync(userId);
+        if(deleted)
+            await _graph.DeleteUserAsync(userId);//sinhronizacija sa neo4j
+        return deleted;
     }
 }

@@ -3,11 +3,13 @@ public class SongService
     private readonly IDatabase _db;
     private readonly ArtistService _artists;//nije jos dodato
     private readonly IDeezerService _deezer;
-     public SongService(IDatabase db, ArtistService artists, IDeezerService deezer)
+    private readonly GraphSyncService _graph;
+     public SongService(IDatabase db, ArtistService artists, IDeezerService deezer, GraphSyncService graph)
     {
         _db = db;
         _artists = artists;
         _deezer = deezer;
+        _graph = graph;
     }
 
     private static HashEntry[] ToHash(Song s) => new HashEntry[]//konverter iz c# objekta u redis hash formata
@@ -123,6 +125,8 @@ public class SongService
 
         //brisemo hash pesme
         await _db.KeyDeleteAsync(RedisKeys.Song(id));
+
+        await _graph.DeleteSongAsync(id);//sinhronizacija sa neo4j
 
         return true;
     }
