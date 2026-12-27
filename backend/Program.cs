@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using nbp.Infrastructure.Neo4j;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRedis(builder.Configuration);
+await builder.Services.AddNeo4jAsync(builder.Environment.ContentRootPath);
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddSingleton<PlaylistService>();
 builder.Services.AddSingleton<UserService>();
@@ -15,6 +17,8 @@ builder.Services.AddSingleton<UserDeletionService>();
 builder.Services.AddSingleton<SongService>();
 builder.Services.AddSingleton<ListeningServices>();
 builder.Services.AddSingleton<RankingService>();
+builder.Services.AddSingleton<FriendshipService>();
+builder.Services.AddSingleton<SongRecommendationService>();
 builder.Services.AddDeezer();
 builder.Services.AddControllers();
 
