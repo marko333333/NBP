@@ -1,13 +1,20 @@
 ////https://github.com/seredis/StackExchange.Redis/blob/main/docs/Streams.md StreamEntry - Each stream entry contains a unique ID and an array of name/value pairs
+
+using Neo4jClient;
+using Microsoft.Extensions.Logging;
 public class ListeningServices
 {
     private readonly IDatabase _db;
     private readonly SongService _songs;
+    private readonly IGraphClient _graphClient;
+    private readonly ILogger<ListeningServices> _logger;
 
-    public ListeningServices(IDatabase db, SongService songs)
+    public ListeningServices(IDatabase db, SongService songs,IGraphClient graphClient,ILogger<ListeningServices> logger)
     {
         _db = db;
         _songs = songs;
+        _graphClient = graphClient;
+        _logger = logger;
     }
 //  TODO: smisli bolju logiku kako da se pamti koliko je puta neko poslusao pesmu
     public async Task<ListenEvent?> RecordAsync(long userId, long songId)
@@ -38,6 +45,23 @@ public class ListeningServices
         _ = tran.SortedSetIncrementAsync(RedisKeys.LeaderboardArtists, song.ArtistId, 1);
 
         if (!await tran.ExecuteAsync()) return null;
+
+        //povezivanje korisnika i pesme u Neo4j grafu
+        try
+        {
+            await _graphClient.Cypher
+                .Merge("(user:User {userId: $userId})")
+                .WithParam("userId", userId)
+                .Merge("(song:Song {songId: $songId})")
+                .WithParam("songId", songId)
+                .With("user, song")
+                .Merge("(user)-[:LISTENED_TO]->(song)")
+                .ExecuteWithoutResultsAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,"Neuspesno povezivanje korisnika {UserId} i pesme {SongId} u Neo4j",userId,songId);
+        }
 
         return new ListenEvent
         {
