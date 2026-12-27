@@ -165,9 +165,29 @@ public class UserController : ControllerBase
         var result = await _userDeletion.DeleteAsync(id);
 
         if (!result)
-            return BadRequest("Neuspesno brisanje korisnika.");
+            return BadRequest("Neuspesno brisanje korisnika");
 
         return NoContent();
+    }
+
+    [HttpGet("search")]
+    public async Task<IActionResult> Search([FromQuery] string query)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!long.TryParse(userIdValue, out var userId))
+            return Unauthorized();
+
+        var users = await _users.SearchAsync(query, userId);
+
+        var response = users.Select(user => new UserResponse
+        {
+            Id = user.Id,
+            Username = user.Username,
+            Email = user.Email
+        }).ToList();
+
+        return Ok(response);
     }
 
 }
