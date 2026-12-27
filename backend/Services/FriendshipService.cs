@@ -41,7 +41,8 @@ public class FriendshipService
             .ResultsAsync;
 
             //proverava da li kolekcija sadrzi bar jedan element
-            return result.Any(); 
+           // return result.Any();
+           return result.Single().Created; 
     }
 
     public async Task<bool> AcceptFriendRequestAsync(long senderId,long receiverId)
@@ -58,7 +59,8 @@ public class FriendshipService
                 })
                 .ResultsAsync;
 
-        return result.Any();
+        //return result.Any();
+        return result.Single().Accepted;
     }
 
     public async Task<bool> RejectFriendRequestAsync(long senderId,long receiverId)
@@ -74,7 +76,8 @@ public class FriendshipService
                 })
                 .ResultsAsync;
         
-        return result.Any();
+        //return result.Any();
+        return result.Single().Rejected;
     }
 
     public async Task<List<long>> GetFriendIdsAsync(long userId)
@@ -103,7 +106,8 @@ public class FriendshipService
                     Removed=Return.As<bool>("count(friendship)>0")
                 })
                 .ResultsAsync;
-            return result.Any();
+            //return result.Any();
+            return result.Single().Removed;
     }
 
     public async Task<List<long>> GetMutualFriendsAsync(long userId1, long userId2)
@@ -186,6 +190,7 @@ public class FriendshipService
             })
             .ResultsAsync;
 
-        return result.Any();
+        //return result.Any();
+        return result.Single().Cancelled;
     }
 }
