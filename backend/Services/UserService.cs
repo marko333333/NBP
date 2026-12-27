@@ -267,7 +267,22 @@ public class UserService
         return true;
     }
 
+    //pretrazivanje korisnika, kako bismo im poslali zahtev
+    public async Task<List<User>> SearchAsync(string query, long currentUserId)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return new List<User>();
 
+        var users = await GetAllAsync();
+
+        return users
+            .Where(user =>
+                user.Id != currentUserId &&
+                user.Username.Contains(query.Trim(),StringComparison.OrdinalIgnoreCase))
+            .OrderBy(user => user.Username)
+            .Take(20)
+            .ToList();
+    }
 
 
 }
