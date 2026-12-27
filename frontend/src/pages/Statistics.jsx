@@ -19,7 +19,7 @@ function Statistics() {
 
     const loadStatistics = async () => {
         try {
-            const storedUser = JSON.parse(localStorage.getItem("user"));
+            const storedUser = JSON.parse(sessionStorage.getItem("user"));
 
             if (!storedUser?.id) {
                 navigate("/login");

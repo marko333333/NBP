@@ -31,8 +31,8 @@ function Login() {
             const data = await loginUser(formData);
 
             //cuvamo jwt token i podatke korisnika
-            localStorage.setItem("token", data.token);
-            localStorage.setItem("user", JSON.stringify(data.user));
+            sessionStorage.setItem("token", data.token);
+            sessionStorage.setItem("user", JSON.stringify(data.user));
 
             // prelazak na pocetnu stranicu
             navigate("/dashboard");

@@ -32,8 +32,8 @@ function Profile() {
 
             await deleteUser(user.id);
 
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("user");
 
             navigate("/register");
         } catch (err) {
@@ -69,7 +69,7 @@ function Profile() {
         const loadUser = async () => {
             try {
                 const storedUser = JSON.parse(
-                    localStorage.getItem("user") || "null"
+                    sessionStorage.getItem("user") || "null"
                 );
 
                 if (!storedUser) {
@@ -110,10 +110,10 @@ function Profile() {
             setUser(updatedUser);
 
             const storedUser = JSON.parse(
-                localStorage.getItem("user") || "null"
+                sessionStorage.getItem("user") || "null"
             );
 
-            localStorage.setItem(
+            sessionStorage.setItem(
                 "user",
                 JSON.stringify({
                     ...storedUser,

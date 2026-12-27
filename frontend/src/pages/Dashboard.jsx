@@ -2,11 +2,11 @@ import { useNavigate } from "react-router-dom";
 
 function Dashboard() {
     const navigate = useNavigate();
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(sessionStorage.getItem("user"));
 
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
         navigate("/login");
     };
 
@@ -71,6 +71,14 @@ function Dashboard() {
                         <span className="item-number">04 / TVOJA MUZIKA</span>
                         <span className="item-title">Statistika</span>
                     </button>
+                     <button
+                        className="dashboard-item friends-dashboard-item"
+                        onClick={() => navigate("/friends")}
+                    >
+                        <span className="item-number">05 / Prijatelji</span>
+                        <span className="item-title">Prijatelji</span>
+                    </button>
+                    
                 </section>
 
             </main>

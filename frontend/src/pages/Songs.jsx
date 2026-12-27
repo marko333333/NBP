@@ -25,7 +25,7 @@ function Songs() {
         const loadPlaylists = async () => {
             try {
                 const user = JSON.parse(
-                    localStorage.getItem("user") || "null"
+                    sessionStorage.getItem("user") || "null"
                 );
 
                 if (!user) {
