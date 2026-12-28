@@ -10,7 +10,7 @@ public class FriendRecommendationService
 
     private readonly IGraphClient _graphClient;
     private const string CandidateFilter =
-        "candidate.userId <> $userId" + "AND NOT (user)-[:FRIENDS_WITH|SENT_REQUEST]-(candidate)";
+        "candidate.userId <> $userId" + " AND NOT (user)-[:FRIENDS_WITH|SENT_REQUEST]-(candidate)";
 
     public FriendRecommendationService(IGraphClient graphClient)
     {

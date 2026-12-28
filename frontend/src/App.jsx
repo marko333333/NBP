@@ -9,6 +9,7 @@ import Artists from "./pages/Artists";
 import Profile from "./pages/Profile";
 import Statistics from "./pages/Statistics";
 import Friends from "./pages/Friends";
+import SongRecommendations from "./pages/SongRecommendations";
 function App() {
     return (
         <BrowserRouter>
@@ -23,6 +24,7 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/statistics" element={<Statistics />} />
                 <Route path="/friends" element={<Friends />} />
+                <Route path="/recommendations" element={<SongRecommendations />} />
             </Routes>
         </BrowserRouter>
     );

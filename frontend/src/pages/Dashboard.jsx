@@ -79,6 +79,8 @@ function Dashboard() {
                         <span className="item-title">Prijatelji</span>
                     </button>
                     
+                    <button onClick={ () => navigate("/recommendations")}>Preporuke pesama</button>
+                    
                 </section>
 
             </main>
