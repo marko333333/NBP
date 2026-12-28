@@ -78,8 +78,15 @@ function Dashboard() {
                         <span className="item-number">05 / Prijatelji</span>
                         <span className="item-title">Prijatelji</span>
                     </button>
-                    
-                    <button onClick={ () => navigate("/recommendations")}>Preporuke pesama</button>
+
+                    <button
+                        className="dashboard-item friends-dashboard-item"
+                        onClick={() => navigate("/recommendations")}
+                    >
+                        <span className="item-number">06 / Preporuke pesama</span>
+                        <span className="item-title">Preporuke pesama</span>
+                    </button>
+                
                     
                 </section>
 
