@@ -7,6 +7,8 @@ import {searchUsers,sendFriendRequest,getReceivedRequests,getSentRequests,accept
     getMutualFriends,
     getFriendRecommendations
 } from "../services/friendshipService";
+const formatNames = (names, total) =>
+    names.join(", ") + (total > names.length ? "..." : "");
 
 function Friends() {
     const navigate = useNavigate();
@@ -421,7 +423,25 @@ function Friends() {
                                         <div className="friend-info">
                                             <h3>{user.username}</h3>
                                             <p>{user.email}</p>
-                                            <p className="recommendation-reason">{user.reason}</p>
+
+                                            {user.mutualFriendsCount > 0 && (
+                                                <p className="recommendation-reason">
+                                                    Zajednicki prijatelji: {formatNames(user.mutualFriendNames, user.mutualFriendsCount)}
+                                                </p>
+                                            )}
+
+                                            {user.sharedArtistsCount > 0 && (
+                                                <p className="recommendation-reason">
+                                                    Zajednicki izvodjaci: {formatNames(user.sharedArtistNames, user.sharedArtistsCount)}
+                                                </p>
+                                            )}
+
+                                            {user.sharedSongs > 0 && (
+                                                <p className="recommendation-reason">
+                                                    Broj zajednickih pesama: {user.sharedSongs}
+                                                </p>
+                                            )}
+                                           
                                         </div>
                                         <div className="friend-actions">
                                             <span className="recommendation-score">

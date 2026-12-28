@@ -12,13 +12,45 @@ public class FriendshipController : ControllerBase
 {
     private readonly FriendshipService _friendships;
     private readonly UserService _users;
-    private readonly FriendRecommendationService _friendReccomendation;
+    private readonly FriendRecommendationService _friendRecommendation;
+    private readonly ArtistService _artists;
+    private const int MaxNamesPerRecommendation = 4;
 
-    public FriendshipController(FriendshipService friendships,UserService users, FriendRecommendationService friendReccomendation)
+    private async Task<List<string>> GetUsernamesAsync(List<long> userIds)
+    {
+        var names = new List<string>();
+
+        foreach (var id in userIds.Take(MaxNamesPerRecommendation))
+        {
+            var user = await _users.GetAsync(id);
+
+            if (user is not null)
+                names.Add(user.Username);
+        }
+
+        return names;
+    }
+    private async Task<List<string>> GetArtistNamesAsync(List<long> artistIds)
+    {
+        var names = new List<string>();
+
+        foreach (var id in artistIds.Take(MaxNamesPerRecommendation))
+        {
+            var artist = await _artists.GetAsync(id);
+
+            if (artist is not null)
+                names.Add(artist.Name);
+        }
+
+        return names;
+    }
+
+    public FriendshipController(FriendshipService friendships,UserService users, FriendRecommendationService friendReccomendation, ArtistService artists)
     {
         _friendships = friendships;
         _users = users;
-        _friendReccomendation = friendReccomendation;
+        _friendRecommendation = friendReccomendation;
+        _artists = artists;
     }
 
     public record SendRequestDto(long ReceiverId);
@@ -150,17 +182,29 @@ public class FriendshipController : ControllerBase
 
         limit = Math.Clamp(limit, 1, 50);
 
-        var recommendations = await _friendReccomendation.GetRecommendationsnAsync(userId, limit);
-        
+        var recommendations = await _friendRecommendation.GetRecommendationsAsync(userId, limit);
+
         var result = new List<FriendRecommendationResponse>();
-        foreach(var r in recommendations)
+
+        foreach (var recommendation in recommendations)
         {
-            var user = await _users.GetAsync(r.Id);
-            if(user is null)
+            var user = await _users.GetAsync(recommendation.Id);
+
+            if (user is null)
                 continue;
-            r.Username = user.Username;
-            r.Email = user.Email;
-            result.Add(r);
+
+            result.Add(new FriendRecommendationResponse
+            {
+                Id = user.Id,
+                Username = user.Username,
+                Email = user.Email,
+                MutualFriendsCount = recommendation.MutualFriendsCount,
+                MutualFriendNames = await GetUsernamesAsync(recommendation.MutualFriendIds),
+                SharedArtistsCount = recommendation.SharedArtistsCount,
+                SharedArtistNames = await GetArtistNamesAsync(recommendation.SharedArtistIds),
+                SharedSongs = recommendation.SharedSongs,
+                Score = recommendation.Score
+            });
         }
 
         return Ok(result);

@@ -16,63 +16,84 @@ public class FriendRecommendationService
     {
         _graphClient = graphClient;
     }
-    //za svakog kandidata vraca razlicit broj cvorova(prijatelji, pesme, izvodjaci)
-    public async Task <Dictionary<long,int>> GetCountsAsync(long userId, string pattern, string countedNode)
+
+    //za svakog kandidata vraca id-jeve cvorova (prijatelja ili izvodjaca) koji ga povezuju sa korisnikom
+    private async Task<Dictionary<long,List<long>>> GetConnectionsAsync(long userId,string pattern,string idProperty)
     {
         var result = await _graphClient.Cypher
-        .Match(pattern)
-        .WithParam("userId", userId)
-        .Where(CandidateFilter)
-        .With("candidate, count(DISTINCT " + countedNode + ") AS total")
-        .Return( () => new
-        {
-            CandidateId = Return.As<long>("candidate.userId"),
-            Total = Return.As<int>("total")
-        }).ResultsAsync;
+            .Match(pattern)
+            .WithParam("userId",userId)
+            .Where(CandidateFilter)
+            .With("candidate, collect(DISTINCT " + idProperty + ") AS ids")
+            .Return(() => new
+            {
+                CandidateId = Return.As<long>("candidate.userId"),
+                Ids = Return.As<IEnumerable<long>>("ids")
+            })
+            .ResultsAsync;
 
-        return result.ToDictionary(x=>x.CandidateId, x => x.Total);
+        return result.ToDictionary(x => x.CandidateId,x => x.Ids.OrderBy(id => id).ToList());
     }
-    private static FriendRecommendationResponse CreateRecommendation(long candidateId, Dictionary<long, int> mutualFriends, Dictionary<long,int> sharedArtist, Dictionary<long,int> sharedSongs)
+
+    //za svakog kandidata vraca samo broj razlicitih cvorova koji ga povezuju sa korisnikom
+    private async Task<Dictionary<long,int>> GetCountsAsync(long userId,string pattern,string countedNode)
     {
-        var mutual = mutualFriends.GetValueOrDefault(candidateId);
-        var artists = sharedArtist.GetValueOrDefault(candidateId);
+        var result = await _graphClient.Cypher
+            .Match(pattern)
+            .WithParam("userId",userId)
+            .Where(CandidateFilter)
+            .With("candidate, count(DISTINCT " + countedNode + ") AS total")
+            .Return(() => new
+            {
+                CandidateId = Return.As<long>("candidate.userId"),
+                Total = Return.As<int>("total")
+            })
+            .ResultsAsync;
+
+        return result.ToDictionary(x => x.CandidateId,x => x.Total);
+    }
+    private static FriendRecommendation CreateRecommendation(long candidateId,Dictionary<long,List<long>> mutualFriends,Dictionary<long,List<long>> sharedArtists,Dictionary<long,int> sharedSongs)
+    {
+        var mutualIds = mutualFriends.GetValueOrDefault(candidateId) ?? new List<long>();
+        var artistIds = sharedArtists.GetValueOrDefault(candidateId) ?? new List<long>();
         var songs = sharedSongs.GetValueOrDefault(candidateId);
 
-        var reasons = new List<string>();
-        if(mutual > 0)
-            reasons.Add($"Zajednicki prijatelji : {mutual}");
-        if(artists > 0)
-            reasons.Add($"Zajednicki izvodjaci : {artists}");
-        if(songs > 0)
-            reasons.Add($"Zajednicke pesme: {songs}");
-        
-        return new FriendRecommendationResponse
+        return new FriendRecommendation
         {
             Id = candidateId,
-            MutualFriends = mutual,
-            SharedArtists = artists,
+            MutualFriendsCount = mutualIds.Count,
+            MutualFriendIds = mutualIds,
+            SharedArtistsCount = artistIds.Count,
+            SharedArtistIds = artistIds,
             SharedSongs = songs,
-            Score = mutual * MutualFriendWeight + artists * SharedArtistWeight + songs * SharedSongWeight,
-            Reason = string.Join(", ", reasons)
+            Score = mutualIds.Count * MutualFriendWeight + artistIds.Count * SharedArtistWeight + songs * SharedSongWeight
         };
     }
-    public async Task<List<FriendRecommendationResponse>> GetRecommendationsnAsync(long userId, int limit = 10)
+     public async Task<List<FriendRecommendation>> GetRecommendationsAsync(long userId,int limit = 10)
     {
-        var mutualFriends = await GetCountsAsync(userId,
-        "(user:User {userId: $userId})-[:FRIENDS_WITH]-(friend:User)-[:FRIENDS_WITH]-(candidate:User)","friend");
-        var sharedArtist = await GetCountsAsync(userId,
-        "(user:User {userId: $userId})-[:LISTENED_TO]->(:Song)-[:BY]->(artist:Artist)<-[:BY]-(:Song)<-[:LISTENED_TO]-(candidate:User)","artist");
+        var mutualFriends = await GetConnectionsAsync(userId,
+            "(user:User {userId: $userId})-[:FRIENDS_WITH]-(friend:User)-[:FRIENDS_WITH]-(candidate:User)",
+            "friend.userId");
+
+        var sharedArtists = await GetConnectionsAsync(userId,
+            "(user:User {userId: $userId})-[:LISTENED_TO]->(:Song)-[:BY]->(artist:Artist)<-[:BY]-(:Song)<-[:LISTENED_TO]-(candidate:User)",
+            "artist.artistId");
+
         var sharedSongs = await GetCountsAsync(userId,
-        "(user:User {userId: $userId})-[:LISTENED_TO]->(song:Song)<-[:LISTENED_TO]-(candidate:User)","song");
-        //spajamo sve id-jeve
-        var candidateIds = mutualFriends.Keys.Union(sharedArtist.Keys).Union(sharedSongs.Keys);
+            "(user:User {userId: $userId})-[:LISTENED_TO]->(song:Song)<-[:LISTENED_TO]-(candidate:User)",
+            "song");
+
+        //spajamo sva tri signala po id-u kandidata
+        var candidateIds = mutualFriends.Keys
+            .Union(sharedArtists.Keys)
+            .Union(sharedSongs.Keys);
 
         return candidateIds
-        .Select(id => CreateRecommendation(id, mutualFriends, sharedArtist, sharedSongs))
-        .OrderByDescending(recc => recc.Score)
-        .ThenBy(recc => recc.Id)
-        .Take(limit)
-        .ToList();
+            .Select(id => CreateRecommendation(id,mutualFriends,sharedArtists,sharedSongs))
+            .OrderByDescending(recommendation => recommendation.Score)
+            .ThenBy(recommendation => recommendation.Id)
+            .Take(limit)
+            .ToList();
     }
     
 }
