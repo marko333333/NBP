@@ -20,6 +20,7 @@ builder.Services.AddSingleton<RankingService>();
 builder.Services.AddSingleton<FriendshipService>();
 builder.Services.AddSingleton<SongRecommendationService>();
 builder.Services.AddSingleton<GraphSyncService>();
+builder.Services.AddSingleton<FriendRecommendationService>();
 builder.Services.AddDeezer();
 builder.Services.AddControllers();
 

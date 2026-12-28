@@ -12,11 +12,13 @@ public class FriendshipController : ControllerBase
 {
     private readonly FriendshipService _friendships;
     private readonly UserService _users;
+    private readonly FriendRecommendationService _friendReccomendation;
 
-    public FriendshipController(FriendshipService friendships,UserService users)
+    public FriendshipController(FriendshipService friendships,UserService users, FriendRecommendationService friendReccomendation)
     {
         _friendships = friendships;
         _users = users;
+        _friendReccomendation = friendReccomendation;
     }
 
     public record SendRequestDto(long ReceiverId);
@@ -141,18 +143,27 @@ public class FriendshipController : ControllerBase
     }
 
     [HttpGet("recommendations")]
-    public async Task<IActionResult> GetFriendRecommendations()
+    public async Task<IActionResult> GetFriendRecommendations([FromQuery] int limit = 10)
     {
         if (!TryGetCurrentUserId(out var userId))
             return Unauthorized();
 
-        var recommendedIds =
-            await _friendships.GetFriendRecommendationsAsync(userId);
+        limit = Math.Clamp(limit, 1, 50);
 
-        var recommendations =
-            await GetUserResponsesAsync(recommendedIds);
+        var recommendations = await _friendReccomendation.GetRecommendationsnAsync(userId, limit);
+        
+        var result = new List<FriendRecommendationResponse>();
+        foreach(var r in recommendations)
+        {
+            var user = await _users.GetAsync(r.Id);
+            if(user is null)
+                continue;
+            r.Username = user.Username;
+            r.Email = user.Email;
+            result.Add(r);
+        }
 
-        return Ok(recommendations);
+        return Ok(result);
     }
 
     [HttpGet("requests/received")]
