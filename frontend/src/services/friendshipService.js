@@ -82,7 +82,9 @@ export const getMutualFriends = async (otherUserId) => {
 };
 
 //preporuceni prijatelji
-export const getFriendRecommendations = async () => {
-    const response = await api.get("/friendships/recommendations");
+export const getFriendRecommendations = async (limit = 10) => {
+    const response = await api.get("/friendships/recommendations", {
+        params: {limit}
+    });
     return response.data;
 };

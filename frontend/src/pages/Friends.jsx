@@ -421,7 +421,12 @@ function Friends() {
                                         <div className="friend-info">
                                             <h3>{user.username}</h3>
                                             <p>{user.email}</p>
+                                            <p className="recommendation-reason">{user.reason}</p>
                                         </div>
+                                        <div className="friend-actions">
+                                            <span className="recommendation-score">
+                                                Skor : {user.score}
+                                            </span>
 
                                         {isFriend(user.id) ? (
                                             <span>Vec ste prijatelji</span>
@@ -436,6 +441,7 @@ function Friends() {
                                                 Dodaj prijatelja
                                             </button>
                                         )}
+                                    </div>
                                     </div>
                                 ))}
 
